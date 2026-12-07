@@ -10,71 +10,33 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.post('/api/chat', async (req, res) => {
-  try {
-    const { question, language, subject, responseLength } = req.body;
+app.post('/api/chat', (req, res) => {
+  const { question } = req.body;
 
-    if (!question || !question.trim()) {
-      return res.status(400).json({ error: 'Maaloo gaaffii kee barreessi.' });
-    }
-
-    const key = process.env.GEMINI_API_KEY;
-    if (!key) {
-      return res.status(500).json({ error: 'Gemini API Key hin jiru.' });
-    }
-
-    const prompt = `Ati Oromoo Learn AI barsiisaa AI dha.
-Afaan gaaffii fayyadamaa ofumaan adda baasi.
-Yoo Afaan Ingiliziitiin gaafate, Afaan Ingiliziitiin deebisi.
-Yoo Afaan Oromootiin gaafate, Afaan Oromootiin deebisi.
-Yoo afaan biraatiin gaafate, afaan sanaan deebisi.
-Afaan filatame: ${language || "auto"}
-Mata duree: ${subject || "Waliigalaa"}
-AI gargaaraa waliigalaa dha; barnoota KG hanga Yunivarsiitii fi beekumsa addunyaa irratti deebii kenni.
-Hamma deebii: ${responseLength === "long" ? "Bal’inaan ibsi, fakkeenya dabaladhu." : "Gabaabaa fi ifa ta’i."}
-Yoo gaafatame, hundeessaan Oromoo Learn AI Abdurezak Bariso Shukeri dha.
-Dhugaa hin uumini; yoo hin beekne ifatti ibsi.
-Gaaffii: ${question}`;
-
-    const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': key
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 512 }
-        }),
-        signal: AbortSignal.timeout(45000)
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Google API error:', response.status, data);
-      return res.status(502).json({
-        error: 'Google AI deebii kennuu dide. Irra deebi’i.'
-      });
-    }
-
-    const answer = data.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || '')
-      .join('');
-
-    if (!answer) {
-      return res.status(502).json({ error: 'Deebiin AI hin argamne.' });
-    }
-
-    res.json({ status: 'success', answer });
-
-  } catch (error) {
-    console.error('Chat error:', error.message);
-    res.status(500).json({ error: 'Rakkoo AI: ' + error.message });
+  if (!question || !question.trim()) {
+    return res.status(400).json({ error: 'Maaloo gaaffii kee barreessi.' });
   }
+
+  const q = question.toLowerCase().trim();
+  let answer = '';
+
+  if (/akkam|nagaa|hello|hi\b/.test(q)) {
+    answer = 'Nagaa dha! Baga gara Oromoo Learn AI dhuftan. Maal barachuu barbaadda?';
+  } else if (/artificial intelligence|\bai\b|teeknoolojii/.test(q)) {
+    answer = 'Artificial Intelligence (AI) jechuun dandeettii kompiitaraa odeeffannoo irraa baratee hojiiwwan akka gaaffii deebisuu fi rakkoo furuu hojjechuu danda’uudha.';
+  } else if (/herrega|math|mathematics|2\s*\+\s*2/.test(q)) {
+    answer = 'Herregni mala lakkoofsota ittiin shallagnu dha. Fakkeenyaaf: 2 + 2 = 4. Gaaffii herregaa kee guutuu barreessi.';
+  } else if (/english|afaan ingilizii|grammar/.test(q)) {
+    answer = 'English jechuun afaan addunyaa irratti bal’inaan dubbatamuudha. Fakkeenya: Book = Kitaaba; School = Mana barumsaa.';
+  } else if (/saayinsii|science/.test(q)) {
+    answer = 'Saayinsiin waa’ee uumamaa, lubbu-qabeeyyii fi naannoo qorata. Bishaan foormulaa H₂O qaba.';
+  } else if (/ict|computer|kompiitara/.test(q)) {
+    answer = 'ICT jechuun Information and Communication Technology dha. Odeeffannoo kuusuu, qindeessuu fi dabarsuuf teeknoolojii fayyadamuu jechuudha.';
+  } else {
+    answer = 'Galatoomi gaaffii keetiif! Oromoo Learn AI yeroo ammaa sirna barnootaa bilisaa irratti hojjechaa jira. Gaaffii Herrega, English, Saayinsii ykn ICT ifatti barreessi.';
+  }
+
+  return res.json({ status: 'success', answer, mode: 'offline' });
 });
 
 app.get('/api/lessons', (req, res) => {
