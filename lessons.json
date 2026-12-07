@@ -1,0 +1,62 @@
+{
+  "app": "Oromoo Learn AI",
+  "language": "Afaan Oromoo",
+  "lessons": [
+    {
+      "subject": "Herrega",
+      "title": "Lakkoofsota",
+      "content": "Lakkoofsi meeshaa herregaa keessatti baay'ina agarsiisuudha.",
+      "question": "2 + 3 meeqa?",
+      "answer": "5"
+    },
+    {
+      "subject": "English",
+      "title": "Greetings",
+      "content": "Hello means Akkam.",
+      "question": "What does Hello mean?",
+      "answer": "Akkam"
+    },
+    {
+      "subject": "Saayinsii",
+      "title": "Bishaan",
+      "content": "Bishaan lubbu-qabeeyyiif barbaachisaa dha.",
+      "question": "Bishaan lubbu-qabeeyyiif barbaachisaa dha?",
+      "answer": "Eeyyee"
+    },
+    {
+      "subject": "Gadaa",
+      "title": "Sirna Gadaa",
+      "content": "Sirni Gadaa sirna bulchiinsaa, seeraa, aadaa fi dabarsa aangoo hawaasa Oromoo ti.",
+      "question": "Sirni Gadaa maal jechuudha?",
+      "answer": "Sirna hawaasni Oromoo ittiin of bulchu, seera kabaju, aangoo dabarsu fi dhimma hawaasaa ittiin murteessu dha."
+    },
+    {
+      "subject": "Afaan Oromoo",
+      "title": "Seerluga Afaan Oromoo",
+      "content": "Seerlugni akkaataa jechoonni sirnaan walitti hidhamanii hima uuman barsiisa.",
+      "question": "Seerlugni Afaan Oromoo maal jechuudha?",
+      "answer": "Seerlugni seera jechootaa fi hima Afaan Oromoo sirnaan dubbachuu fi barreessuu nu barsiisu dha."
+    },
+    {
+      "subject": "Afaan Oromoo",
+      "title": "Maqaa fi Gochima",
+      "content": "Maqaan nama, bakka ykn wanta maqaa waamuudha. Gochimni gocha ibsa.",
+      "question": "Gochimni maal jechuudha?",
+      "answer": "Gochimni jecha gocha ibsuudha. Fakkeenyaaf: deema, nyaata, dubbisa."
+    },
+    {
+      "subject": "Hawaasa",
+      "title": "Hawaasa fi Walta'iinsa",
+      "content": "Hawaasni namoota bakka tokko jiraatan ykn kaayyoo waliinii qaban of keessatti qabata.",
+      "question": "Walta'iinsi hawaasaa maaliif barbaachisa?",
+      "answer": "Walta'iinsi rakkoo waliin furuuf, nageenya eeguu fi guddina hawaasaa mirkaneessuuf barbaachisa."
+    },
+    {
+      "subject": "Beekumsa Waliigalaa",
+      "title": "Barnoota Beekumsa Waliigalaa",
+      "content": "Beekumsi waliigalaa waa'ee addunyaa, namaa, saayinsii fi hawaasaa hubachuuf gargaara.",
+      "question": "Beekumsa waliigalaa jechuun maal?",
+      "answer": "Beekumsa waliigalaa jechuun waa'ee jireenyaa, addunyaa fi dhimma hawaasaa irratti hubannoo qabaachuu jechuudha."
+    }
+  ]
+}

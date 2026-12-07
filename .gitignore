@@ -1,0 +1,15 @@
+.env
+node_modules/
+*.log
+*-backup*
+backup/
+*-before-*
+EOF
+messages.*
+method:POST,
+question:*
+send.disabled=*
+subject:*
+
+question.style.height=42px
+}
