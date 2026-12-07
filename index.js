@@ -19,21 +19,39 @@ app.post('/api/chat', (req, res) => {
 
   const q = question.toLowerCase().trim();
   let answer = '';
-
-  if (/akkam|nagaa|hello|hi\b/.test(q)) {
-    answer = 'Nagaa dha! Baga gara Oromoo Learn AI dhuftan. Maal barachuu barbaadda?';
+  const math = q.match(/^(-?\d+(?:\.\d+)?)\s*([+−\-*×/÷])\s*(-?\d+(?:\.\d+)?)\s*=?$/);
+  if (math) {
+    const a = Number(math[1]), b = Number(math[3]), op = math[2];
+    let result;
+    if (op === '+') result = a + b;
+    else if (op === '-' || op === '−') result = a - b;
+    else if (op === '*' || op === '×') result = a * b;
+    else if (op === '/' || op === '÷') result = b === 0 ? null : a / b;
+    answer = result === null ? 'Lakkoofsa zeeroo irratti hiruun hin danda’amu.' : q + ' = ' + result;
+  } else if (/as\s*wr\s*wb|assalamu|salaam|salam/.test(q)) {
+    answer = 'Wa’alaaykum salaam warahmatullaahi wabarakaatuh. Baga nagaan dhuftan!';
+  } else if (/iddoo.*jireenyaa.*eessa|iddoon.*jireenyaa.*eessa|iddoo.*jira.*eessa/.test(q)) {
+    answer = 'Ani gargaaraa dijitaalaa AI ti. Bakka jireenyaa ykn qaama foonii hin qabu. Kompiitaraa fi interneetii irratti hojjedha.';
+  } else if (/eenyu.*hundeess|hundeessaa kee|eenyu.*si.*uum|who created you/.test(q)) {
+    answer = 'Oromoo Learn AI kan hundeesse Abdurezak Bariso Shukeri dha.';
+  } else if (/kaffaltii|bilisaa|free|qarshii kaffal/.test(q)) {
+    answer = 'Oromoo Learn AI yeroo ammaa tajaajila bilisaa dha. Kaffaltii si gaafatu hin jiru.';
+  } else if (/chat.?gpt|link.*chat/.test(q)) {
+    answer = 'ChatGPT fayyadamuuf marsariitii isaa kana bani: https://chatgpt.com';
+  } else if (/^(akkam|akkam jirta|akkam jirtu|nagaa|hello|hi|hi how are you)[?!. ]*$/.test(q)) {
+    answer = 'Nagaa dha, galatoomi! Ati hoo akkam jirta? Maal barachuu barbaadda?';
   } else if (/artificial intelligence|\bai\b|teeknoolojii/.test(q)) {
     answer = 'Artificial Intelligence (AI) jechuun dandeettii kompiitaraa odeeffannoo irraa baratee hojiiwwan akka gaaffii deebisuu fi rakkoo furuu hojjechuu danda’uudha.';
   } else if (/herrega|math|mathematics|2\s*\+\s*2/.test(q)) {
-    answer = 'Herregni mala lakkoofsota ittiin shallagnu dha. Fakkeenyaaf: 2 + 2 = 4. Gaaffii herregaa kee guutuu barreessi.';
+    answer = 'Herregni saayinsii lakkoofsotaa fi shallaggii ti. Fakkeenyaaf: 2 + 2 = 4. Gaaffii herregaa kee na gaafadhu.';
   } else if (/english|afaan ingilizii|grammar/.test(q)) {
-    answer = 'English jechuun afaan addunyaa irratti bal’inaan dubbatamuudha. Fakkeenya: Book = Kitaaba; School = Mana barumsaa.';
+    answer = 'English jechuun Afaan Ingilizii dha. Fakkeenyaaf: Book = Kitaaba; School = Mana barumsaa.';
   } else if (/saayinsii|science/.test(q)) {
-    answer = 'Saayinsiin waa’ee uumamaa, lubbu-qabeeyyii fi naannoo qorata. Bishaan foormulaa H₂O qaba.';
+    answer = 'Saayinsiin waa’ee uumamaa, lubbu-qabeeyyii fi naannoo qorata. Fakkeenyaaf, bishaan foormulaa H₂O qaba.';
   } else if (/ict|computer|kompiitara/.test(q)) {
-    answer = 'ICT jechuun Information and Communication Technology dha. Odeeffannoo kuusuu, qindeessuu fi dabarsuuf teeknoolojii fayyadamuu jechuudha.';
+    answer = 'ICT jechuun Teeknoolojii Odeeffannoo fi Quunnamtii jechuudha. Odeeffannoo kuusuu, qindeessuu fi dabarsuuf gargaara.';
   } else {
-    answer = 'Galatoomi gaaffii keetiif! Oromoo Learn AI yeroo ammaa sirna barnootaa bilisaa irratti hojjechaa jira. Gaaffii Herrega, English, Saayinsii ykn ICT ifatti barreessi.';
+    answer = 'Dhiifama, gaaffii kee sirriitti hubachuu hin dandeenye. Mee gaaffii kee ifatti barreessi. Herrega, Afaan Ingilizii, Saayinsii ykn ICT irratti si gargaaruu nan danda’a.';
   }
 
   return res.json({ status: 'success', answer, mode: 'offline' });
