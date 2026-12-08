@@ -10,51 +10,71 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.post('/api/chat', (req, res) => {
-  const { question } = req.body;
+app.post('/api/chat', async (req, res) => {
+  try {
+    const { question, language, subject, responseLength } = req.body;
 
-  if (!question || !question.trim()) {
-    return res.status(400).json({ error: 'Maaloo gaaffii kee barreessi.' });
+    if (!question || !question.trim()) {
+      return res.status(400).json({ error: 'Maaloo gaaffii kee barreessi.' });
+    }
+
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      return res.status(500).json({ error: 'Gemini API Key hin jiru.' });
+    }
+
+    const prompt = `Ati Oromoo Learn AI barsiisaa AI dha.
+Afaan gaaffii fayyadamaa ofumaan adda baasi.
+Yoo Afaan Ingiliziitiin gaafate, Afaan Ingiliziitiin deebisi.
+Yoo Afaan Oromootiin gaafate, Afaan Oromootiin deebisi.
+Yoo afaan biraatiin gaafate, afaan sanaan deebisi.
+Afaan filatame: ${language || "auto"}
+Mata duree: ${subject || "Waliigalaa"}
+AI gargaaraa waliigalaa dha; barnoota KG hanga Yunivarsiitii fi beekumsa addunyaa irratti deebii kenni.
+Hamma deebii: ${responseLength === "detailed" ? "Bal’inaan ibsi, fakkeenya dabaladhu." : "Gabaabaa fi ifa ta’i."}
+Yoo gaafatame, hundeessaan Oromoo Learn AI Abdurezak Bariso Shukeri dha.
+Dhugaa hin uumini; yoo hin beekne ifatti ibsi.
+Gaaffii: ${question}`;
+
+    const response = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 512 }
+        }),
+        signal: AbortSignal.timeout(45000)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('Google API error:', response.status, data);
+      return res.status(502).json({
+        error: 'Google AI deebii kennuu dide.', googleStatus: response.status, googleMessage: data.error?.message || 'Sababni hin ibsamne'
+      });
+    }
+
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || '')
+      .join('');
+
+    if (!answer) {
+      return res.status(502).json({ error: 'Deebiin AI hin argamne.' });
+    }
+
+    res.json({ status: 'success', answer });
+
+  } catch (error) {
+    console.error('Chat error:', error.message);
+    res.status(500).json({ error: 'Rakkoo AI: ' + error.message });
   }
-
-  const q = question.toLowerCase().trim();
-  let answer = '';
-  const math = q.match(/^(-?\d+(?:\.\d+)?)\s*([+−\-*×/÷])\s*(-?\d+(?:\.\d+)?)\s*=?$/);
-  if (math) {
-    const a = Number(math[1]), b = Number(math[3]), op = math[2];
-    let result;
-    if (op === '+') result = a + b;
-    else if (op === '-' || op === '−') result = a - b;
-    else if (op === '*' || op === '×') result = a * b;
-    else if (op === '/' || op === '÷') result = b === 0 ? null : a / b;
-    answer = result === null ? 'Lakkoofsa zeeroo irratti hiruun hin danda’amu.' : q + ' = ' + result;
-  } else if (/as\s*wr\s*wb|assalamu|salaam|salam/.test(q)) {
-    answer = 'Wa’alaaykum salaam warahmatullaahi wabarakaatuh. Baga nagaan dhuftan!';
-  } else if (/iddoo.*jireenyaa.*eessa|iddoon.*jireenyaa.*eessa|iddoo.*jira.*eessa/.test(q)) {
-    answer = 'Ani gargaaraa dijitaalaa AI ti. Bakka jireenyaa ykn qaama foonii hin qabu. Kompiitaraa fi interneetii irratti hojjedha.';
-  } else if (/eenyu.*hundeess|hundeessaa kee|eenyu.*si.*uum|who created you/.test(q)) {
-    answer = 'Oromoo Learn AI kan hundeesse Abdurezak Bariso Shukeri dha.';
-  } else if (/kaffaltii|bilisaa|free|qarshii kaffal/.test(q)) {
-    answer = 'Oromoo Learn AI yeroo ammaa tajaajila bilisaa dha. Kaffaltii si gaafatu hin jiru.';
-  } else if (/chat.?gpt|link.*chat/.test(q)) {
-    answer = 'ChatGPT fayyadamuuf marsariitii isaa kana bani: https://chatgpt.com';
-  } else if (/^(akkam|akkam jirta|akkam jirtu|nagaa|hello|hi|hi how are you)[?!. ]*$/.test(q)) {
-    answer = 'Nagaa dha, galatoomi! Ati hoo akkam jirta? Maal barachuu barbaadda?';
-  } else if (/artificial intelligence|\bai\b|teeknoolojii/.test(q)) {
-    answer = 'Artificial Intelligence (AI) jechuun dandeettii kompiitaraa odeeffannoo irraa baratee hojiiwwan akka gaaffii deebisuu fi rakkoo furuu hojjechuu danda’uudha.';
-  } else if (/herrega|math|mathematics|2\s*\+\s*2/.test(q)) {
-    answer = 'Herregni saayinsii lakkoofsotaa fi shallaggii ti. Fakkeenyaaf: 2 + 2 = 4. Gaaffii herregaa kee na gaafadhu.';
-  } else if (/english|afaan ingilizii|grammar/.test(q)) {
-    answer = 'English jechuun Afaan Ingilizii dha. Fakkeenyaaf: Book = Kitaaba; School = Mana barumsaa.';
-  } else if (/saayinsii|science/.test(q)) {
-    answer = 'Saayinsiin waa’ee uumamaa, lubbu-qabeeyyii fi naannoo qorata. Fakkeenyaaf, bishaan foormulaa H₂O qaba.';
-  } else if (/ict|computer|kompiitara/.test(q)) {
-    answer = 'ICT jechuun Teeknoolojii Odeeffannoo fi Quunnamtii jechuudha. Odeeffannoo kuusuu, qindeessuu fi dabarsuuf gargaara.';
-  } else {
-    answer = 'Dhiifama, gaaffii kee sirriitti hubachuu hin dandeenye. Mee gaaffii kee ifatti barreessi. Herrega, Afaan Ingilizii, Saayinsii ykn ICT irratti si gargaaruu nan danda’a.';
-  }
-
-  return res.json({ status: 'success', answer, mode: 'offline' });
 });
 
 app.get('/api/lessons', (req, res) => {
