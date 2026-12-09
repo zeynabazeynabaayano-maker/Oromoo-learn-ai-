@@ -404,7 +404,7 @@ textarea{font-size:17px}
 </div>
 <button class="new" onclick="newChat()">＋ Haasaa haaraa</button>
 <div class="nav-title">MENU</div>
-<button class="nav-item active" onclick="newChat()">💬 <span>Seneaa Haasawaa</span></button>
+<button class="nav-item active" onclick="drawHistory()">💬 <span>Seenaa Haasawaa</span></button>
 <div class="history" id="history"></div>
 <button class="nav-item" onclick="openLibrary()">📖 <span>Kitaabota Barnootaa</span></button>
 <div class="nav-item" onclick="question.focus()">🤖 <span>AI Chat</span></div>
