@@ -99,7 +99,7 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f8f4;color:#173b32;heig
 .new{background:#d4af37;color:#173b32;border:0;padding:13px;border-radius:10px;text-align:left;font-size:15px;font-weight:bold;cursor:pointer}
 .new:hover{background:#edcf68}
 .history{overflow:auto;flex:1}
-.history button{display:block;width:100%;text-align:left;background:transparent;color:white;border:0;padding:11px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.history button{display:block;width:100%;text-align:left;background:transparent;color:white;border:0;padding:11px;border-radius:8px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .history button:hover{background:#14734e}
 .founder{font-size:12px;color:#e9dfb7;line-height:1.6}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:#f5f8f4}
@@ -317,7 +317,7 @@ body{background:#f3f7f4;color:#102e25;font-family:Arial,sans-serif}
 .nav-item{width:100%;border:0;background:transparent;color:white;padding:12px 13px;border-radius:12px;text-align:left;font-size:16px;display:flex;align-items:center;gap:13px;cursor:pointer}
 .nav-item.active,.nav-item:hover{background:#08784e}
 .nav-item span{font-size:15px}
-.history{flex:1;min-height:20px;max-height:150px;overflow:auto}
+.history{flex:1;min-height:20px;max-height:38vh;min-height:180px;overflow:auto}
 .history button{color:white}
 .sidebar-footer{margin-top:auto;border-radius:15px;padding:18px 8px;text-align:center;background:linear-gradient(145deg,#075b3b,#003d2b);color:#fff;font-size:24px}
 .sidebar-footer b{font-size:15px;line-height:1.5}
