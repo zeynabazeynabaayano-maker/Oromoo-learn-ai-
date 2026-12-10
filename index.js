@@ -550,7 +550,7 @@ function toggleTheme(){document.body.classList.toggle('dark');}
 
 function selectedSpeechLanguage(){const v=document.getElementById("language").value;return {om:"om-ET",en:"en-US",am:"am-ET",ar:"ar-SA"}[v]||v;}
 function startVoiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Browser kee dubbii gara barruutti jijjiiruu hin deeggaru.");return;}const rec=new SR();rec.lang=selectedSpeechLanguage();rec.interimResults=false;rec.onresult=e=>{const t=e.results[0][0].transcript;question.value+=(question.value?" ":"")+t;question.dispatchEvent(new Event("input"));};rec.onerror=()=>alert("Sagalee hubachuun hin milkoofne. Afaan ykn hayyama microphone ilaali.");rec.start();}
-function speakText(text){if(!("speechSynthesis" in window)){alert("Sagalee dubbisuu browser kee hin deeggaru.");return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=selectedSpeechLanguage();window.speechSynthesis.speak(u);}
+function speakText(text){if(!("speechSynthesis" in window)){alert("Sagalee dubbisuu browser kee hin deeggaru.");return;}const words=text.replace(/[\p{P}]/gu," ").replace(/\s+/g," ").trim();if(!words)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(words);u.lang=selectedSpeechLanguage();window.speechSynthesis.speak(u);}
 async function askQuestion(){
 const q=question.value.trim();
 if(!q)return;
