@@ -120,6 +120,7 @@ select{background:white;color:#075b3b;border:1px solid #16834a;border-radius:8px
 textarea{flex:1;resize:none;max-height:150px;min-height:42px;background:transparent;color:#173b32;border:0;outline:0;padding:11px;font-size:16px;font-family:inherit}
 .send{background:#075b3b;color:white;border:2px solid #d4af37;border-radius:12px;width:42px;height:42px;font-size:20px;cursor:pointer}
 .send:disabled{opacity:.5}
+.voice,.speak{background:#e8f2eb;color:#075b3b;border:1px solid #16834a;border-radius:12px;width:42px;height:42px;flex:0 0 42px;font-size:18px;cursor:pointer}.speak{align-self:flex-end}
 .note{text-align:center;color:#52736a;font-size:11px;margin-top:8px}
 @media(max-width:650px){.sidebar{position:fixed;z-index:5;top:0;bottom:0;left:-270px;transition:.2s}.sidebar.open{left:0}.menu{display:block}.composer-area{left:0}.top{padding:0 12px}.settings{gap:4px}select{max-width:100px;padding:7px 4px;font-size:12px}.welcome{margin-top:17vh}.welcome h1{font-size:25px}}
 
@@ -479,6 +480,7 @@ textarea{font-size:17px}
 <div class="composer-area">
 <div class="composer">
 <textarea id="question" rows="1" placeholder="Gaaffii kee barreessi..."></textarea>
+ <button class="voice" id="voice" type="button" onclick="startVoiceInput()">🎤</button>
 <button class="send" id="send" onclick="askQuestion()">↑</button>
 </div>
 <div class="note">Oromoo Learn AI — Baradhu • Hubadhu • Guddadhu</div>
@@ -518,6 +520,7 @@ const bubble=document.createElement('div');
 bubble.className='bubble';
 bubble.textContent=text;
 item.append(avatar,bubble);
+if(type==='ai'){const speak=document.createElement('button');speak.type='button';speak.className='speak';speak.textContent='🔊';speak.title='Deebii dhaggeeffadhu';speak.onclick=()=>speakText(bubble.textContent);item.appendChild(speak);}
 messages.appendChild(item);
 messages.scrollTop=messages.scrollHeight;
 if(save){currentChat().items.push({text,type});saveAll();}
@@ -544,6 +547,10 @@ document.getElementById('sidebar').classList.remove('open');
 }
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open');}
 function toggleTheme(){document.body.classList.toggle('dark');}
+
+function selectedSpeechLanguage(){const v=document.getElementById("language").value;return {om:"om-ET",en:"en-US",am:"am-ET",ar:"ar-SA"}[v]||v;}
+function startVoiceInput(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Browser kee dubbii gara barruutti jijjiiruu hin deeggaru.");return;}const rec=new SR();rec.lang=selectedSpeechLanguage();rec.interimResults=false;rec.onresult=e=>{const t=e.results[0][0].transcript;question.value+=(question.value?" ":"")+t;question.dispatchEvent(new Event("input"));};rec.onerror=()=>alert("Sagalee hubachuun hin milkoofne. Afaan ykn hayyama microphone ilaali.");rec.start();}
+function speakText(text){if(!("speechSynthesis" in window)){alert("Sagalee dubbisuu browser kee hin deeggaru.");return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=selectedSpeechLanguage();window.speechSynthesis.speak(u);}
 async function askQuestion(){
 const q=question.value.trim();
 if(!q)return;
